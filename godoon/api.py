@@ -3,6 +3,8 @@ import base64
 import json
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.padding import PKCS7
 
@@ -31,7 +33,12 @@ class Client:
         self.token = token
         self.user_id = user_id
         self.http = requests.Session()
-        self.http.headers.update(Authorization='Bearer ' + token, **{'User-Agent': 'fuckGODOON/0.1'})
+        self.http.trust_env = False
+        self.http.headers.update(Authorization='Bearer ' + token,
+                                 **{'User-Agent': 'fuckGODOON/0.1', 'Connection': 'close'})
+        # Retry reads and failures before transmission. An uncertain POST must not be replayed.
+        retries = Retry(total=3, connect=3, read=3, allowed_methods=frozenset(['GET']), backoff_factor=1)
+        self.http.mount('https://', HTTPAdapter(max_retries=retries))
 
     def request(self, method, path, data):
         values = dict(data)

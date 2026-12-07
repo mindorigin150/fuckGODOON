@@ -117,6 +117,18 @@ class CoreTests(unittest.TestCase):
         self.execute(backend, VirtualClock())
         self.assertEqual(backend.created, 0)
 
+    def test_completed_activity_prevents_new_runs_and_preserves_active_records(self):
+        for count in (24, 25):
+            with self.subTest(count=count):
+                backend = FakeBackend()
+                backend.count = count
+                backend.active = 'another-run'
+                self.execute(backend, VirtualClock())
+                self.assertEqual(backend.created, 0)
+                self.assertEqual(backend.deleted, [])
+                self.assertEqual(backend.active, 'another-run')
+        self.assertIsNone(self.store.load('run.json'))
+
     def test_cancel_deletes_only_own_unfinished_record(self):
         backend = FakeBackend()
         with self.assertRaises(InterruptedError):

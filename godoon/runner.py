@@ -119,6 +119,9 @@ def wait_for_credit(client, store, state, stop):
 
 def run(client, store, route_path, stop):
     before = school(client)
+    if before['total_steps'] >= before['total_steps_limit']:
+        print(f'活动要求已完成：{before["total_steps"]}/{before["total_steps_limit"]} 次，无需继续创建记录。')
+        return
     if daily_credit(client, before['club_challenge_id']) > 0:
         print('今天已完成有效打卡，不会重复创建记录。')
         return
